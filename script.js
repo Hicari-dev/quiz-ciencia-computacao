@@ -122,6 +122,11 @@ const QUESTIONS = [
 ];
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
+const THEME_STORAGE_KEY = "quiz-cc-theme";
+
+const themeToggleBtn = document.getElementById("theme-toggle");
+const themeIcon = themeToggleBtn.querySelector(".theme-icon");
+const themeLabel = themeToggleBtn.querySelector(".theme-label");
 
 const quizSection = document.getElementById("quiz-section");
 const resultSection = document.getElementById("result-section");
@@ -291,7 +296,48 @@ nextBtn.addEventListener("click", () => {
   }
 });
 
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.setAttribute("data-theme", theme);
+  themeToggleBtn.setAttribute("aria-pressed", String(isDark));
+  themeToggleBtn.setAttribute(
+    "aria-label",
+    isDark ? "Alternar para modo claro" : "Alternar para modo escuro"
+  );
+  themeIcon.textContent = isDark ? "☀️" : "🌙";
+  themeLabel.textContent = isDark ? "Modo claro" : "Modo escuro";
+}
+
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "dark" || saved === "light") {
+      return saved;
+    }
+  } catch {
+    // Ignora erro caso localStorage esteja indisponível
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
+function initTheme() {
+  applyTheme(getInitialTheme());
+  themeToggleBtn.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme");
+    const next = current === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // Ignora erro caso localStorage esteja indisponível
+    }
+  });
+}
+
 restartBtn.addEventListener("click", restartQuiz);
 
+initTheme();
 initCategoryStats();
 renderQuestion();
